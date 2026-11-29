@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SolarBot BLE</title>
+<style>body{font-family:sans-serif;text-align:center;margin-top:40px}
+button{font-size:26px;padding:18px 36px;margin:10px;border-radius:12px;border:0}</style></head>
+<body><h2>SolarBot BLE</h2><h3 id="s">Not connected</h3>
+<button onclick="conn()">Connect</button><br>
+<button style="background:#2e7d32;color:#fff" onclick="send('ON')">ON</button>
+<button style="background:#c62828;color:#fff" onclick="send('OFF')">OFF</button>
+<script>
+const SVC='12345678-1234-1234-1234-1234567890ab', CH='12345678-1234-1234-1234-1234567890ac';
+let ch;
+async function conn(){
+  try{
+    const d=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});
+    const s=await (await d.gatt.connect()).getPrimaryService(SVC);
+    ch=await s.getCharacteristic(CH);
+    document.getElementById('s').innerText='Connected: '+d.name;
+  }catch(e){document.getElementById('s').innerText='Error: '+e.message}
+}
+async function send(t){ if(ch) await ch.writeValue(new TextEncoder().encode(t)); }
+</script></body></html>
